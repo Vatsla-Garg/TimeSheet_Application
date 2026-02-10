@@ -36,17 +36,16 @@ class DbTimesheetEntry(Base):
     
     id = Column(Integer, primary_key=True, index=True)
     employee_id = Column(Integer, ForeignKey('users.id'), nullable=False)
-    #timesheet_id = Column(Integer, ForeignKey('timesheet.id'), nullable=False)
+    timesheet_id = Column(Integer, ForeignKey('timesheet.id'), nullable=False)
     project_id = Column(Integer, ForeignKey('projects.id'), nullable=False)
     date = Column(Date, nullable=False)
     hours = Column(Float, nullable=False)
     description = Column(String, nullable=True)
 
-    
     # Relationships
     employee = relationship("DbUser", back_populates="timesheet_entries")
     project = relationship("DbProject", back_populates="timesheet_entries")
-    #timesheet = relationship("DbTimesheet", back_populates="entries")
+    timesheet = relationship("DbTimesheet", back_populates="entries")
 
 class DbTimesheet(Base):
     __tablename__ = 'timesheet'
@@ -62,11 +61,11 @@ class DbTimesheet(Base):
     employee_id = Column(Integer, ForeignKey('users.id'), nullable=False)
     week_number = Column(Integer, nullable=False)
     year = Column(Integer, nullable=False)
-    status = Column(Enum(TimesheetStatus), default= "DRAFT", nullable=False)
+    status = Column(Enum(TimesheetStatus), default= TimesheetStatus.DRAFT, nullable=False)
     reject_comment = Column(String, nullable=True)
     submitted_at = Column(Date, nullable=True)
     rejected_at = Column(Date, nullable=True)
     reviewed_by = Column(Integer,ForeignKey('users.id'), nullable=True)
     employee = relationship("DbUser", foreign_keys=[employee_id])
     reviewer = relationship("DbUser", foreign_keys=[reviewed_by])
-    #entries = relationship("DbTimesheetEntry", back_populates="timesheet", cascade="all, delete-orphan")
+    entries = relationship("DbTimesheetEntry", back_populates="timesheet", cascade="all, delete-orphan")

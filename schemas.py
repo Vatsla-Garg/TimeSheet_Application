@@ -61,8 +61,8 @@ class TimesheetEntryBase(BaseModel):
 
 
 class TimesheetEntryCreate(TimesheetEntryBase):
-    pass
-    #timesheet_id: int
+    timesheet_id: int
+    submitted_at: Optional[date] = None
 
 
 class TimesheetEntryUpdate(BaseModel):
@@ -90,8 +90,8 @@ class TimesheetBase(BaseModel):
 #     status: Optional[TimesheetStatus] = None
 #     reject_comment: Optional[str] = None
 
-# class TimesheetSubmit(BaseModel):
-#     submitted_at: date
+class TimesheetSubmit(BaseModel):
+    submitted_at: date
 
 class TimesheetReject(BaseModel):
     reject_comment: str

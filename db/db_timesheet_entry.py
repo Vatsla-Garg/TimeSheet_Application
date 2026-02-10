@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
-from db.models import DbTimesheetEntry, DbUser, DbProject
+from db.models import DbTimesheetEntry, DbUser, DbProject, DbTimesheet
 from schemas import TimesheetEntryCreate, TimesheetEntryUpdate
+from enums import TimesheetStatus
 from enums import UserRole
 from datetime import date
 
@@ -28,14 +29,28 @@ def create_entry(db: Session, request: TimesheetEntryCreate, employee_id: int) -
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Hours cannot exceed 24 in a single day"
         )
-    
+    ts = db.query(DbTimesheet).filter(DbTimesheet.id == request.timesheet_id).first()
+    if not ts:
+        raise HTTPException(status_code=404, detail="Timesheet not found.")
+
+    if ts.employee_id != employee_id:
+        raise HTTPException(status_code=403, detail="You can only submit your own timesheet.")
+
+    if ts.status != TimesheetStatus.DRAFT:
+        raise HTTPException(status_code=400, detail="Only DRAFT timesheets can be submitted.")
+
+    ts.status = TimesheetStatus.SUBMITTED
+    ts.submitted_at = request.submitted_at
+    db.commit()
+    db.refresh(ts)
+
     new_entry = DbTimesheetEntry(
         employee_id=employee_id,
-        #timesheet_id=request.timesheet_id,
+        timesheet_id=request.timesheet_id,
         project_id=request.project_id,
         date=request.date,
         hours=request.hours,
-        description=request.description
+        description=request.description,
     )
     
     db.add(new_entry)

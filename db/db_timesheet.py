@@ -2,8 +2,10 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException, status
 from db.models import DbTimesheetEntry, DbUser, DbProject, DbTimesheet
-from schemas import TimesheetBase
+from schemas import TimesheetBase, TimesheetSubmit
+from enums import TimesheetStatus
 from datetime import date
+
 
 
 def is_valid_iso_week(year: int, week: int) -> bool:
@@ -38,5 +40,3 @@ def create_timesheet(db: Session, request: TimesheetBase, employee_id: int) -> D
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Timesheet already exists for week {request.week_number}, {request.year}"
         )
-
-
