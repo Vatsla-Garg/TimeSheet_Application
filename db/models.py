@@ -1,8 +1,7 @@
-from sqlalchemy import Column, Integer, String, Float, Date, ForeignKey, Enum
+from sqlalchemy import Column, Integer, String, Float, Date, ForeignKey, UniqueConstraint, Enum
 from sqlalchemy.orm import relationship
 from db.database import Base
-from enums import UserRole
-
+from enums import UserRole, TimesheetStatus
 
 class DbUser(Base):
     __tablename__ = 'users'
@@ -37,11 +36,37 @@ class DbTimesheetEntry(Base):
     
     id = Column(Integer, primary_key=True, index=True)
     employee_id = Column(Integer, ForeignKey('users.id'), nullable=False)
+    #timesheet_id = Column(Integer, ForeignKey('timesheet.id'), nullable=False)
     project_id = Column(Integer, ForeignKey('projects.id'), nullable=False)
     date = Column(Date, nullable=False)
     hours = Column(Float, nullable=False)
     description = Column(String, nullable=True)
+
     
     # Relationships
     employee = relationship("DbUser", back_populates="timesheet_entries")
     project = relationship("DbProject", back_populates="timesheet_entries")
+    #timesheet = relationship("DbTimesheet", back_populates="entries")
+
+class DbTimesheet(Base):
+    __tablename__ = 'timesheet'
+    __table_args__ = (
+        UniqueConstraint(
+            'employee_id',
+            'week_number',
+            'year',
+            name='unique_employee_week_timesheet'
+        ),
+    )
+    id = Column(Integer, primary_key=True, index=True)
+    employee_id = Column(Integer, ForeignKey('users.id'), nullable=False)
+    week_number = Column(Integer, nullable=False)
+    year = Column(Integer, nullable=False)
+    status = Column(Enum(TimesheetStatus), default= "DRAFT", nullable=False)
+    reject_comment = Column(String, nullable=True)
+    submitted_at = Column(Date, nullable=True)
+    rejected_at = Column(Date, nullable=True)
+    reviewed_by = Column(Integer,ForeignKey('users.id'), nullable=True)
+    employee = relationship("DbUser", foreign_keys=[employee_id])
+    reviewer = relationship("DbUser", foreign_keys=[reviewed_by])
+    #entries = relationship("DbTimesheetEntry", back_populates="timesheet", cascade="all, delete-orphan")

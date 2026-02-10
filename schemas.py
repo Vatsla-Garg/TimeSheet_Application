@@ -1,8 +1,9 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr, ConfigDict, Field, field_validator
 from datetime import date
-from enums import UserRole
+from enums import UserRole, TimesheetStatus
 from typing import Optional
-
+from typing import List
+from fastapi import HTTPException, status
 
 # User schemas
 class UserBase(BaseModel):
@@ -61,6 +62,7 @@ class TimesheetEntryBase(BaseModel):
 
 class TimesheetEntryCreate(TimesheetEntryBase):
     pass
+    #timesheet_id: int
 
 
 class TimesheetEntryUpdate(BaseModel):
@@ -79,3 +81,28 @@ class TimesheetEntryDisplay(BaseModel):
     date: date
     hours: float
     description: Optional[str]
+
+class TimesheetBase(BaseModel):
+    week_number: int
+    year: int = Field(..., ge=2020, le=2030)
+
+# class TimesheetUpdate(BaseModel):
+#     status: Optional[TimesheetStatus] = None
+#     reject_comment: Optional[str] = None
+
+# class TimesheetSubmit(BaseModel):
+#     submitted_at: date
+
+class TimesheetReject(BaseModel):
+    reject_comment: str
+
+class TimesheetDisplay(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    employee_id: int
+    week_number: int
+    year: int
+    status: TimesheetStatus
+
+class TimesheetWithEntriesDisplay(TimesheetDisplay):
+    entries: List[TimesheetEntryDisplay]

@@ -31,6 +31,7 @@ def create_entry(db: Session, request: TimesheetEntryCreate, employee_id: int) -
     
     new_entry = DbTimesheetEntry(
         employee_id=employee_id,
+        #timesheet_id=request.timesheet_id,
         project_id=request.project_id,
         date=request.date,
         hours=request.hours,
